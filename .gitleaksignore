@@ -1,0 +1,4 @@
+# Clé PAPERVAULT_API_KEY commitée dans app/config.py (commit a7f4a62, import initial).
+# Clé considérée comme réelle : révoquée chez le fournisseur (étape simulée, voir RAPPORT.md).
+# Elle est désormais lue depuis une variable d'environnement ; l'empreinte reste dans l'historique.
+a7f4a62e535d4e800d3b2dabd799c07a55c9ec98:app/config.py:generic-api-key:8
