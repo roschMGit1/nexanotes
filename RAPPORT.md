@@ -1,6 +1,6 @@
 # RAPPORT DevSecOps · NexaNotes
 
-Nom(s) : Michel Kouakou
+Nom : Michel Kouakou
 Dépôt GitHub : https://github.com/roschMGit1/nexanotes
 
 ## Jour 1 · Pipeline CI, SAST et secrets
