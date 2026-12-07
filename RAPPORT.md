@@ -81,3 +81,15 @@ PR [#4](https://github.com/roschMGit1/nexanotes/pull/4) (branche `feat/securite`
 - Capture : ![Status checks obligatoires](docs/tp2-status-checks-main.jpg)
 - Note : Chrome affiche le check `build-test` traduit en « test de compilation » (traduction automatique du navigateur). L'API GitHub confirme le nom réel `build-test`.
 
+
+## Bonus TP 1 · Matrice et actions épinglées
+
+PR [#6](https://github.com/roschMGit1/nexanotes/pull/6).
+
+- **Matrice Python** : `strategy.matrix.python-version: ["3.11", "3.12"]`. Les checks sont `build-test (3.11)` et `build-test (3.12)`. Run : https://github.com/roschMGit1/nexanotes/actions/runs/47846479242
+- **Ruleset mis à jour** : les checks obligatoires de `protect-main` sont désormais `build-test (3.11)`, `build-test (3.12)`, `sast` et `secrets`. Sans cette mise à jour, la PR était bloquée car le nom `build-test` n'existait plus.
+- **Actions épinglées sur le SHA complet**, version en commentaire :
+  - `actions/checkout` : `3d3c42e5aac5ba805825da76410c181273ba90b1` (# v7)
+  - `actions/setup-python` : `6d4fd22b20465ccc0f7354476588e8df7c9ca0e0` (# v7)
+  - `github/codeql-action/upload-sarif` : `915412ff23e8b7659517e607487dbeae018f2934` (# v4)
+  - Les SHA ont été récupérés avec `git ls-remote --tags`.
