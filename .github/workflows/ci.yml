@@ -12,24 +12,19 @@ jobs:
   build-test:
     name: build-test
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
     steps:
-      - name: Récupérer le code
-        uses: actions/checkout@v7
-
-      - name: Installer Python 3.12 (cache pip)
-        uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: requirements-dev.txt
-
-      - name: Installer les dépendances
-        run: pip install -r requirements-dev.txt
-
-      - name: Lancer les tests
-        run: pytest -q
-
-      - name: Construire l'image Docker (tag = SHA du commit)
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
+      - if: matrix.python-version == '3.12'
         run: docker build -t nexanotes:${{ github.sha }} .
 
   sast:
@@ -40,18 +35,15 @@ jobs:
       contents: read
       security-events: write   # uniquement pour ce job (upload SARIF)
     steps:
-      - name: Récupérer le code
-        uses: actions/checkout@v7
-
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Analyse statique Semgrep
         run: |
           semgrep scan --config p/python --config rules/ \
             --severity ERROR --error \
             --sarif --output semgrep.sarif
-
       - name: Publier le SARIF
         if: always()
-        uses: github/codeql-action/upload-sarif@v4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
           sarif_file: semgrep.sarif
 
@@ -60,10 +52,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Récupérer tout l'historique
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-
       - name: Détection de secrets Gitleaks
         run: |
           docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 \
