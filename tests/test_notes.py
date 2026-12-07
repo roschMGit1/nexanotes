@@ -22,7 +22,7 @@ def test_search(client):
     client.post("/notes", json={"title": "Cours DevSecOps"})
     client.post("/notes", json={"title": "Sport"})
     titles = [n["title"] for n in client.get("/notes/search?q=Cour").get_json()]
-    assert titles == ["Courses", "Cours DevSecOps"]
+    assert titles == ["FAUX", "Cours DevSecOps"]
 
 
 def test_import_yaml(client):
