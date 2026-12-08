@@ -1,0 +1,7 @@
+6 vulnérabilités HIGH/CRITICAL corrigeables
+CRITICAL pyyaml 5.3.1 5.4 CVE-2020-14343
+HIGH flask 2.2.2 2.3.2, 2.2.5 CVE-2023-30861
+HIGH gunicorn 20.0.4 22.0.0 CVE-2024-1135
+HIGH gunicorn 20.0.4 22.0.0 CVE-2024-6827
+HIGH werkzeug 2.2.2 2.2.3 CVE-2023-25577
+HIGH werkzeug 2.2.2 3.0.3 CVE-2024-34069
