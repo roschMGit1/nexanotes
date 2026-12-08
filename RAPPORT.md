@@ -18,9 +18,56 @@ Règles visibles : « Exiger une demande de fusion avant la fusion », « Exiger
 - Findings Gitleaks (règle, fichier, décision, justification) : voir « TP 2 » ci-dessous
 
 ## Jour 2 · Dépendances, image et IaC
-- Nombre de CVE HIGH/CRITICAL avant / après (trivy fs, trivy image) :
-- Exceptions déclarées (.trivyignore) et justification :
-- Contrôles Checkov en échec avant / après, suppressions justifiées :
+
+PR [#9](https://github.com/roschMGit1/nexanotes/pull/9) (branche `feat/tp3-securite`). Run de référence : https://github.com/roschMGit1/nexanotes/actions/runs/48039024145
+
+### TP 3 · Dépendances, image et politique
+
+**Nombre de CVE HIGH/CRITICAL corrigeables, avant / après**
+
+| Cible | Avant | Après | Détail |
+|---|---|---|---|
+| Dépendances (`trivy fs`) | 6 (1 CRITICAL, 5 HIGH) | 0 | [avant](docs/tp3/trivy-fs-avant.txt) / [après](docs/tp3/trivy-fs-apres.txt) |
+| Image Docker (`trivy image`) | 140 (3 CRITICAL, 137 HIGH) | 0 | [avant](docs/tp3/trivy-image-avant.txt) / [après](docs/tp3/trivy-image-apres.txt) |
+
+Avant : pyyaml 5.3.1, flask 2.2.2, werkzeug 2.2.2, gunicorn 20.0.4 ; dans l'image, en plus, `linux-libc-dev`, `openssl`, `urllib3` 1.26.20 et `libzstd1` de l'image de base.
+
+**Versions montées** (`requirements.txt`) : flask 3.0.3, werkzeug 3.0.6, pyyaml 6.0.2, requests 2.32.3, urllib3 2.8.0, gunicorn 22.0.0. Werkzeug 3 impose Flask 3, comme indiqué dans le sujet. `pytest` : 8 passed.
+
+**Dockerfile durci** : image `python:3.12-slim`, build multi-étapes (dépendances installées dans `/install`), mise à jour des paquets système, utilisateur `appuser` UID 10001, base SQLite dans `/data`. `.dockerignore` exclut `.git`, `.venv`, `tests/`, `*.db`, `.env`, `infra/`, `k8s/` et d'autres fichiers inutiles à l'exécution. Vérifié : `id` renvoie `uid=10001`, et `/health` répond `{"status":"ok"}`.
+
+**Exceptions** : `.trivyignore` ne contient aucune exception active. Le modèle de l'exception datée pour CVE-2024-34069 (justification, responsable, ticket, `exp:`) est écrit en commentaire, puisque la migration vers Flask 3 / Werkzeug 3.0.6 a été faite.
+
+**Jobs** : `sca` (Trivy fs, `CRITICAL,HIGH`, `ignore-unfixed`, `exit-code: 1`) et `image-scan` (needs `build-test`, scanners `vuln,misconfig,secret`) sont verts sur la PR #9.
+
+**Politique** : [SECURITY-POLICY.md](SECURITY-POLICY.md). Note : le modèle `SECURITY-POLICY_modele.md` n'était pas disponible, la politique a été rédigée à partir des quatre points du sujet.
+
+**Question épinglage** : l'action Trivy est épinglée par SHA (`57a97c7e…`, v0.35.0) pour qu'une modification du tag ne puisse pas changer le code exécuté dans la CI sans être vue dans le dépôt.
+
+### TP 4 · Scans IaC bloquants
+
+**Contrôles Checkov en échec, avant / après**
+
+| Dossier | Avant | Après (avec `.checkov.yaml`) | Détail |
+|---|---|---|---|
+| `infra/` | 12 (9 réussis) | 0 (39 réussis) | [avant](docs/tp3/checkov-avant.txt) / [après](docs/tp3/checkov-apres.txt) |
+| `k8s/` | 19 (71 réussis) | 0 (89 réussis) | même fichiers |
+
+**Terraform** : groupe de sécurité avec SSH limité à `var.admin_cidr`, description sur chaque règle, sortie limitée à HTTPS. Bucket `exports` : ACL `public-read` supprimée, blocage de l'accès public, chiffrement KMS (clé avec rotation et politique), versioning, cycle de vie avec abort multipart, journalisation vers le bucket `logs`. Le bucket de logs est lui aussi chiffré, versionné et soumis à un cycle de vie.
+
+**Kubernetes** : profil restricted (`privileged: false`, `allowPrivilegeEscalation: false`, `runAsNonRoot`, UID 10001, `readOnlyRootFilesystem`, `capabilities.drop: [ALL]`, seccomp `RuntimeDefault`), requests et limits, sondes readiness et liveness sur `/health`, image versionnée `nexanotes:1.0.0`, `automountServiceAccountToken: false`. NetworkPolicy dans [k8s/networkpolicy.yaml](k8s/networkpolicy.yaml) : entrée sur le port 5000 seulement, sortie DNS seulement.
+
+**Contrôles écartés** ([.checkov.yaml](.checkov.yaml)) :
+- `CKV_AWS_144` : réplication inter-régions, le bucket d'exports est régénérable (TKT-TP4-001).
+- `CKV2_AWS_62` : notifications d'événements, aucun consommateur défini (TKT-TP4-002).
+- `CKV2_AWS_5` : groupe de sécurité non attaché, l'instance est hors de cet extrait (TKT-TP4-003).
+- `CKV_K8S_43` : image sans digest, le digest est ajouté à la publication (TKT-TP4-004).
+
+Les tickets sont des références fictives pour l'exercice.
+
+**Job `iac`** : Checkov sur `infra/` et `k8s/` avec `.checkov.yaml`. Vert sur la PR #9.
+
+**Bonus** : non fait.
 
 ## Jour 3 · DAST, SBOM et pipeline complet
 - Alertes ZAP avant / après :

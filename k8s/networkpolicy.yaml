@@ -1,0 +1,23 @@
+# Isole les pods NexaNotes : entrée sur le port 5000 seulement, sortie DNS seulement
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: nexanotes
+  namespace: nexanotes
+spec:
+  podSelector:
+    matchLabels:
+      app: nexanotes
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 5000
+  egress:
+    - ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
