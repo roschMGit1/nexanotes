@@ -1,0 +1,5 @@
+# Exception datée (non utilisée : la migration vers Flask 3 / Werkzeug 3.0.6 a été faite).
+# Si la migration n'avait pas été possible, l'exception aurait été :
+# CVE-2024-34069 (werkzeug, debugger) : justification : le debugger Werkzeug n'est pas activé en production (gunicorn) ;
+#   responsable : Michel Kouakou ; ticket : TKT-TP3-001 ; exp: 2027-01-31
+# CVE-2024-34069

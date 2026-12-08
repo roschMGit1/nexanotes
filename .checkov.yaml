@@ -1,0 +1,12 @@
+# Contrôles Checkov écartés pour NexaNotes.
+# Une ligne par contrôle, avec la justification et le ticket.
+# Les tickets sont des références de suivi fictives pour l'exercice.
+skip-check:
+  # Réplication inter-régions : le bucket d'exports est régénérable à partir de la base, donc pas de réplication inter-régions. Ticket : TKT-TP4-001
+  - CKV_AWS_144
+  # Notifications d'événements S3 : aucun consommateur d'événements n'est défini dans cette infrastructure. Ticket : TKT-TP4-002
+  - CKV2_AWS_62
+  # Groupe de sécurité non attaché : l'instance d'administration est définie hors de cet extrait Terraform. Ticket : TKT-TP4-003
+  - CKV2_AWS_5
+  # Image sans digest : le digest est ajouté au moment de la publication dans le registre (pipeline de release, hors TP). Ticket : TKT-TP4-004
+  - CKV_K8S_43
