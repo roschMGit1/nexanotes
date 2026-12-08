@@ -67,6 +67,12 @@ Les tickets sont des références fictives pour l'exercice.
 
 **Job `iac`** : Checkov sur `infra/` et `k8s/` avec `.checkov.yaml`. Vert sur la PR #9.
 
+**Checks obligatoires** : `sca`, `image-scan` et `iac` ont été ajoutés aux checks requis de `protect-main`, à côté de `build-test (3.11)`, `build-test (3.12)`, `sast` et `secrets`.
+- Capture de la PR #9 avec les checks verts : ![Checks de la PR 9](docs/tp3/pr9-checks-verts.jpg)
+- Capture du ruleset avec les sept checks requis : ![Checks obligatoires](docs/tp3/ruleset-checks-obligatoires.jpg)
+
+Note : Chrome affiche certains noms traduits (« scan d'image » pour `image-scan`, « test de compilation » pour `build-test`). L'API GitHub confirme les noms réels.
+
 **Bonus** : non fait.
 
 ## Jour 3 · DAST, SBOM et pipeline complet
