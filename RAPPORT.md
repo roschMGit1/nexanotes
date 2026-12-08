@@ -32,6 +32,31 @@ PR [#9](https://github.com/roschMGit1/nexanotes/pull/9) (branche `feat/tp3-secur
 
 Avant : pyyaml 5.3.1, flask 2.2.2, werkzeug 2.2.2, gunicorn 20.0.4 ; dans l'image, en plus, `linux-libc-dev`, `openssl`, `urllib3` 1.26.20 et `libzstd1` de l'image de base.
 
+
+**Détail des CVE des dépendances (`trivy fs`, avant)** :
+
+| Gravité | Bibliothèque | Version installée | Version corrigée | CVE |
+|---|---|---|---|---|
+| CRITICAL | pyyaml | 5.3.1 | 5.4 | CVE-2020-14343 |
+| HIGH | flask | 2.2.2 | 2.3.2, 2.2.5 | CVE-2023-30861 |
+| HIGH | gunicorn | 20.0.4 | 22.0.0 | CVE-2024-1135 |
+| HIGH | gunicorn | 20.0.4 | 22.0.0 | CVE-2024-6827 |
+| HIGH | werkzeug | 2.2.2 | 2.2.3 | CVE-2023-25577 |
+| HIGH | werkzeug | 2.2.2 | 3.0.3 | CVE-2024-34069 |
+
+**Détail de l'image (`trivy image`, avant)** : 140 CVE. Le détail complet est dans [trivy-image-avant.txt](docs/tp3/trivy-image-avant.txt). Résumé par bibliothèque :
+
+| Bibliothèque | Nombre | Gravités | Version installée | Version corrigée (exemple) |
+|---|---|---|---|---|
+| linux-libc-dev | 128 | CRITICAL 2, HIGH 126 | 6.12.118-1 | 6.12.121-1 |
+| urllib3 | 6 | HIGH 6 | 1.26.20 | 2.8.0 |
+| Werkzeug | 2 | HIGH 2 | 2.2.2 | 3.0.3 |
+| gunicorn | 2 | HIGH 2 | 20.0.4 | 22.0.0 |
+| Flask | 1 | HIGH 1 | 2.2.2 | 2.3.2, 2.2.5 |
+| PyYAML | 1 | CRITICAL 1 | 5.3.1 | 5.4 |
+
+**Lecture** : les CVE `linux-libc-dev` et une partie de `openssl` viennent de l'image de base Debian, pas de nos dépendances Python. C'est pourquoi la mise à jour des paquets système dans le Dockerfile a été nécessaire.
+
 **Versions montées** (`requirements.txt`) : flask 3.0.3, werkzeug 3.0.6, pyyaml 6.0.2, requests 2.32.3, urllib3 2.8.0, gunicorn 22.0.0. Werkzeug 3 impose Flask 3, comme indiqué dans le sujet. `pytest` : 8 passed.
 
 **Dockerfile durci** : image `python:3.12-slim`, build multi-étapes (dépendances installées dans `/install`), mise à jour des paquets système, utilisateur `appuser` UID 10001, base SQLite dans `/data`. `.dockerignore` exclut `.git`, `.venv`, `tests/`, `*.db`, `.env`, `infra/`, `k8s/` et d'autres fichiers inutiles à l'exécution. Vérifié : `id` renvoie `uid=10001`, et `/health` répond `{"status":"ok"}`.
