@@ -115,7 +115,7 @@ PR [#12](https://github.com/roschMGit1/nexanotes/pull/12) (branche `feat/dast`, 
 | 10049 Contenu mis en cache | 1 | 3 (informative, voulue : `Cache-Control: no-store`) | idem |
 | 10055 CSP : directive sans repli | 0 | 0 (corrigée avec `form-action 'none'`) | idem |
 
-**Confiance et correction** : la CSP, le Permissions-Policy et l'anti-clickjacking sont des alertes à risque moyen, de confiance élevée. La correction est dans `create_app` : un `@app.after_request` pose les en-têtes sur toutes les réponses. Un test pytest les vérifie (`test_en_tetes_securite_presents`). Résultat : `9 passed`.
+**Correction** : les alertes portent sur les en-têtes de réponse (CSP, Permissions-Policy, anti-clickjacking, cache). La correction est dans `create_app` : un `@app.after_request` pose les en-têtes sur toutes les réponses. Un test pytest les vérifie (`test_en_tetes_securite_presents`). Résultat : `9 passed`.
 
 **Étape 4 (mode bloquant `rules.tsv`) : non faite.** Le fichier `rules.tsv` n'était pas dans les documents disponibles. Le job `dast` tourne donc en mode observation (`-I`).
 
