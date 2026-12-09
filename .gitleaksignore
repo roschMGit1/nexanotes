@@ -2,3 +2,7 @@
 # Clé considérée comme réelle : révoquée chez le fournisseur (étape simulée, voir RAPPORT.md).
 # Elle est désormais lue depuis une variable d'environnement ; l'empreinte reste dans l'historique.
 a7f4a62e535d4e800d3b2dabd799c07a55c9ec98:app/config.py:generic-api-key:8
+
+# Branche piège du TP 7 (PR non fusionnée, faux secret de l'exercice) :
+# app/partner.py dans le commit 70959399293eab9a4019214145d4baea6384c009 (branche piege).
+70959399293eab9a4019214145d4baea6384c009:app/partner.py:generic-api-key:2
