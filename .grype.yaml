@@ -1,0 +1,15 @@
+# Exceptions Grype (datées, voir SECURITY-POLICY.md section 3).
+# Les deux CVE ci-dessous ont un correctif upstream (libc6 2.41-12+deb13u6) qui n'est pas
+# encore disponible dans le dépôt Debian de l'image de base.
+# Responsable : Michel Kouakou ; ticket : TKT-TP6-001 ; exp: 2027-01-31
+ignore:
+  # CVE-2026-84243 (glibc, High) : correctif en attente dans le dépôt Debian
+  - vulnerability: CVE-2026-84243
+    package:
+      name: libc6
+      type: deb
+  # CVE-2026-136270 (glibc, High) : correctif en attente dans le dépôt Debian
+  - vulnerability: CVE-2026-136270
+    package:
+      name: libc6
+      type: deb
