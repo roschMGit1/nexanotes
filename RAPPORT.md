@@ -117,7 +117,12 @@ PR [#12](https://github.com/roschMGit1/nexanotes/pull/12) (branche `feat/dast`, 
 
 **Correction** : les alertes portent sur les en-têtes de réponse (CSP, Permissions-Policy, anti-clickjacking, cache). La correction est dans `create_app` : un `@app.after_request` pose les en-têtes sur toutes les réponses. Un test pytest les vérifie (`test_en_tetes_securite_presents`). Résultat : `9 passed`.
 
-**Étape 4 (mode bloquant `rules.tsv`) : non faite.** Le fichier `rules.tsv` n'était pas dans les documents disponibles. Le job `dast` tourne donc en mode observation (`-I`).
+**Étape 4 (mode bloquant `rules.tsv`)** : `rules.tsv` est copié à la racine du dépôt, et le job `dast` lance `zap-baseline.py ... -c rules.tsv`.
+- Preuve de l'échec sur l'application **sans** en-têtes (image construite avant la PR #12) : `FAIL-NEW: 1`, règle **10038 (CSP absente)** en FAIL, sortie 1.
+- Les règles 10020 (clickjacking) et 10021 (X-Content-Type-Options) du fichier sont en FAIL dans `rules.tsv`, mais ZAP ne les a pas remontées sur cette application. Le job échoue donc à cause de 10038 seulement. Je ne l'ai pas inventé.
+- Rapport d'échec local : [zap-bloquant-avant.log](docs/tp5-tp6/zap-bloquant-avant.log)
+
+**Étape 5 (correction)** : en-têtes ajoutés dans `create_app`, le job `dast` repasse au vert avec `FAIL-NEW: 0`.
 
 **Scan d'API (bonus)** : non fait.
 
@@ -143,7 +148,6 @@ PR [#12](https://github.com/roschMGit1/nexanotes/pull/12) (branche `feat/dast`, 
 ### Non faits dans ce TP
 
 - Branche piège et mini-audit (TP 7 et audit de l'équipe Corp Apps) : hors de cette demande.
-- Mode bloquant DAST (`rules.tsv`) : fichier manquant.
 - Bonus : scan d'API ZAP, `trivy config`, chart Helm.
 
 ## TP 2 · SAST, secrets et quality gate bloquant
