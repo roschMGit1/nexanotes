@@ -101,10 +101,50 @@ Note : Chrome affiche certains noms traduits (« scan d'image » pour `image-sca
 **Bonus** : non fait.
 
 ## Jour 3 · DAST, SBOM et pipeline complet
-- Alertes ZAP avant / après :
-- SBOM : nombre de composants, dont transitifs ; composant le plus surprenant :
-- Branche piège : quel job a arrêté chaque faille ?
-- Mini-audit : non-conformités trouvées et corrections proposées :
+
+PR [#12](https://github.com/roschMGit1/nexanotes/pull/12) (branche `feat/dast`, fusionnée). Run CI vert : https://github.com/roschMGit1/nexanotes/actions/runs/48294681744
+
+### TP 5 · Scan DAST de NexaNotes
+
+**Alertes ZAP avant / après** (`zap-baseline.py -I`, cible : NexaNotes démarré dans un conteneur) :
+
+| Alerte | Avant | Après | Rapport |
+|---|---|---|---|
+| 10038 Content Security Policy absente | 3 | 0 | [avant](docs/tp5-tp6/zap-report-avant.html) / [après](docs/tp5-tp6/zap-report-apres.html) |
+| 10063 Permissions-Policy absente | 3 | 0 | idem |
+| 10049 Contenu mis en cache | 1 | 3 (informative, voulue : `Cache-Control: no-store`) | idem |
+| 10055 CSP : directive sans repli | 0 | 0 (corrigée avec `form-action 'none'`) | idem |
+
+**Confiance et correction** : la CSP, le Permissions-Policy et l'anti-clickjacking sont des alertes à risque moyen, de confiance élevée. La correction est dans `create_app` : un `@app.after_request` pose les en-têtes sur toutes les réponses. Un test pytest les vérifie (`test_en_tetes_securite_presents`). Résultat : `9 passed`.
+
+**Étape 4 (mode bloquant `rules.tsv`) : non faite.** Le fichier `rules.tsv` n'était pas dans les documents disponibles. Le job `dast` tourne donc en mode observation (`-I`).
+
+**Scan d'API (bonus)** : non fait.
+
+### TP 6 · SBOM de NexaNotes
+
+**Étape 2 · Explorer** (`sbom.cdx.json`, [fichier](docs/tp5-tp6/sbom.cdx.json)) :
+- Composants au total (`jq '.components | length'`) : **2 871** (2 738 fichiers, 117 bibliothèques, 15 applications, 1 système d'exploitation).
+- Paquets Python : **30**.
+- Paquets Python absents de `requirements.txt` : **24**. Parmi eux, 4 sont des outils ou fixtures de l'image (`pip`, `setuptools`, `wheel`, `my-test-package`), et 20 sont des dépendances transitives (par exemple `click`, `jinja2`, `markupsafe`, `itsdangerous`, `packaging`, `certifi`, `idna`, `charset-normalizer`, `blinker`, `platformdirs`).
+- **Le composant qui surprend** : `my-test-package 1.0`. Il ne figure dans aucun fichier du projet. Syft le trouve dans `/usr/local/lib/python3.12/site-packages/pkg_resources/tests/data/`, c'est-à-dire un fichier de test livré avec `setuptools`. Ma propre étape de build (`setuptools<81`, nécessaire pour `pkg_resources` avec gunicorn 20.x) le fait entrer dans l'image finale. Action corrective possible : retirer ce dossier de test dans le Dockerfile, ou monter gunicorn pour ne plus avoir besoin de `pkg_resources`.
+
+**Étape 3 · Analyser (Grype) et comparaison avec Trivy** :
+- Grype sans filtre (`--fail-on high`) : **61 CVE HIGH/CRITICAL**, dont **57 sans correctif** (« won't fix », principalement des paquets Debian) et **4 corrigeables** dans `libc6` / `libc-bin` (version corrigée `2.41-12+deb13u6`). Rapport : [grype-sbom-avant.txt](docs/tp5-tp6/grype-sbom-avant.txt).
+- Trivy sur la même image (`trivy image`, `ignore-unfixed`) : **0 HIGH/CRITICAL corrigeable**.
+- L'écart vient de deux choses : Grype compte aussi les CVE sans correctif (que Trivy filtre avec `ignore-unfixed`), et les bases de vulnérabilités des deux outils ne sont pas à la même date. Les deux CVE libc6 sont dans la base Grype, mais pas encore dans le dépôt Debian de l'image de base.
+
+**Décision** : le job `sbom` utilise `--only-fixed --fail-on high`, pour bloquer uniquement sur les CVE corrigeables, comme le prévoit [SECURITY-POLICY.md](SECURITY-POLICY.md). Les deux CVE libc6 restantes (`CVE-2026-84243` et `CVE-2026-136270`) sont dans [.grype.yaml](.grype.yaml) avec une exception datée (ticket TKT-TP6-001, expiration 2027-01-31). Résultat : [grype-sbom-only-fixed.txt](docs/tp5-tp6/grype-sbom-only-fixed.txt).
+
+**Étape 4 · Intégrer au pipeline** : jobs `sbom` (build de l'image, export, Syft, Grype, artefact `sbom`) et `dast` (ZAP, artefact `zap-report`). Vert sur la PR #12.
+
+**Étape 5 · Épingler les actions** : toutes les actions de `ci.yml` sont épinglées par SHA complet, avec la version en commentaire. `actions/upload-artifact` est épinglé sur `cf430e030ddbb5b0abf93d22962f4752f3646cd9` (# v7).
+
+### Non faits dans ce TP
+
+- Branche piège et mini-audit (TP 7 et audit de l'équipe Corp Apps) : hors de cette demande.
+- Mode bloquant DAST (`rules.tsv`) : fichier manquant.
+- Bonus : scan d'API ZAP, `trivy config`, chart Helm.
 
 ## TP 2 · SAST, secrets et quality gate bloquant
 
