@@ -13,3 +13,12 @@ ignore:
     package:
       name: libc6
       type: deb
+  # Même source glibc : le paquet libc-bin est concerné par les mêmes CVE
+  - vulnerability: CVE-2026-84243
+    package:
+      name: libc-bin
+      type: deb
+  - vulnerability: CVE-2026-136270
+    package:
+      name: libc-bin
+      type: deb
