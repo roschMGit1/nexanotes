@@ -26,6 +26,5 @@ WORKDIR /app
 COPY . .
 
 ENV NEXANOTES_DB=/data/nexanotes.db
-USER 10001
 EXPOSE 5000
 CMD ["gunicorn", "-b", "0.0.0.0:5000", "wsgi:app"]
