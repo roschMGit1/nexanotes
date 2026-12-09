@@ -151,6 +151,33 @@ Une erreur de procédure est à signaler : la PR #15 a été fusionnée alors qu
 
 **Étape 5 · Épingler les actions** : toutes les actions de `ci.yml` sont épinglées par SHA complet, avec la version en commentaire. `actions/upload-artifact` est épinglé sur `cf430e030ddbb5b0abf93d22962f4752f3646cd9` (# v7).
 
+### TP 7 · Assembler le pipeline complet
+
+**Étape 1 · Vagues** (`.github/workflows/ci.yml`, PR [#18](https://github.com/roschMGit1/nexanotes/pull/18)) :
+- **Vague 1** (en parallèle, dès la PR) : `build-test` (3.11 et 3.12), `sast`, `secrets`, `sca`, `iac`.
+- **Vague 2** (`needs` : toute la vague 1) : `image-scan` et `sbom`.
+- **Vague 3** : `dast` (`needs: [image-scan, sbom]`).
+- **Publication GHCR** : job `publish`, seulement sur `push` vers `main`, après la vague 3 (`needs: [dast, image-scan, sbom]`). Le droit `packages: write` est accordé à ce seul job. Run de la publication sur `main` : https://github.com/roschMGit1/nexanotes/actions/runs/48312375160 (job `publish (GHCR)` en succès).
+
+**Étape 2 · Quality gates** : aucun `continue-on-error` dans le workflow. Les jobs de sécurité sont tous bloquants. La « matrice des quality gates » du support n'était pas disponible : j'ai appliqué la règle du sujet (pas de `continue-on-error` sur un job de sécurité) et la logique des vagues.
+
+**Étape 3 · Branche piège** (PR [#19](https://github.com/roschMGit1/nexanotes/pull/19), fermée sans fusion) : le script fourni injecte une faille par famille. Résultats du run : https://github.com/roschMGit1/nexanotes/actions/runs/48312392382
+
+| Famille | Faille injectée | Job qui l'arrête | Constat |
+|---|---|---|---|
+| SAST | Injection SQL dans `app/routes.py` (`/notes/by-title`) | `sast` (échec, 2 findings bloquants) | Détecté |
+| Secrets | Clé `PAPERVAULT_API_KEY` en clair dans `app/partner.py` | `secrets` (échec) avant l'exclusion ci-dessous | Détecté, puis masqué par l'exclusion (voir plus bas) |
+| SCA | `pyyaml==5.3.1` (CVE-2020-14343, CRITICAL) | `sca` (échec) | Détecté |
+| Image | `USER` supprimé du Dockerfile (DS-0002, root) | `image-scan` (échec, `DS-0002` HIGH) | Détecté, mais seulement après le correctif ci-dessous |
+| IaC Terraform | SSH ouvert à `0.0.0.0/0` dans `infra/debug.tf` | `iac` (échec, `CKV_AWS_24`) | Détecté |
+| IaC Kubernetes | Pod `privileged` dans `k8s/debug-pod.yaml` | `iac` (échec, `CKV_K8S_31`, `CKV_K8S_38` relevés) | Détecté |
+
+**Deux failles dans mon pipeline, corrigées** :
+1. **Le scan d'image ne tournait pas.** Avec `needs`, `image-scan` et `sbom` étaient *sautés* quand un job de la vague 1 échouait. Un job sauté ne montre aucun résultat, donc la faille `DS-0002` n'apparaissait pas. Correction : `if: always()` sur `image-scan` et `sbom` (PR [#20](https://github.com/roschMGit1/nexanotes/pull/20)). Après correction, `DS-0002` est remontée. Vérification locale : `trivy config` et `trivy image --scanners misconfig` la détectent aussi.
+2. **Gitleaks scanne toutes les branches** (`git log --all`). Le faux secret de la branche piège faisait donc échouer `secrets` sur toutes les PR, dont la PR #20. J'ai ajouté une exclusion pour l'empreinte de ce commit dans `.gitleaksignore`. **Effet de bord à signaler** : sur la branche piège, `secrets` passe désormais, alors qu'il devrait échouer. Solution plus propre : supprimer la branche `piege` distante une fois le relevé fait, ce qui rendrait l'exclusion inutile.
+
+**Étape 4 · Documenter** : ce rapport. La PR piège a été fermée sans fusion.
+
 ### Non faits dans ce TP
 
 - Branche piège et mini-audit (TP 7 et audit de l'équipe Corp Apps) : hors de cette demande.
