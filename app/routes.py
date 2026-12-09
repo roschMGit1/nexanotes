@@ -10,6 +10,11 @@ def to_dict(row):
     return {"id": row["id"], "title": row["title"], "body": row["body"]}
 
 
+@bp.get("/")
+def racine():
+    return jsonify(service="nexanotes", status="ok")
+
+
 @bp.get("/health")
 def health():
     return jsonify(status="ok")
