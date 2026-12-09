@@ -66,6 +66,8 @@ jobs:
     name: image-scan
     runs-on: ubuntu-latest
     needs: [build-test, sast, secrets, sca, iac]
+    # Exécutés même si un job de la vague 1 échoue : le résultat reste visible et bloquant
+    if: always()
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Construire l'image
@@ -121,6 +123,8 @@ jobs:
     name: sbom
     runs-on: ubuntu-latest
     needs: [build-test, sast, secrets, sca, iac]
+    # Exécutés même si un job de la vague 1 échoue : le résultat reste visible et bloquant
+    if: always()
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Construire l'image et l'exporter
