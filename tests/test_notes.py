@@ -54,3 +54,9 @@ def test_en_tetes_securite_presents(client):
     assert r.headers["X-Content-Type-Options"] == "nosniff"
     assert "Permissions-Policy" in r.headers
     assert r.headers["Cache-Control"] == "no-store"
+
+
+def test_racine_repond(client):
+    r = client.get("/")
+    assert r.status_code == 200
+    assert r.get_json()["service"] == "nexanotes"
