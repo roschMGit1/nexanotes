@@ -124,6 +124,12 @@ PR [#12](https://github.com/roschMGit1/nexanotes/pull/12) (branche `feat/dast`, 
 
 **Étape 5 (correction)** : en-têtes ajoutés dans `create_app`, le job `dast` repasse au vert avec `FAIL-NEW: 0`.
 
+**Deux ajustements au job `dast`, faits après la première exécution :**
+- **Route racine `/`** : le spider ZAP recevait 404 sur `http://localhost:5000` (l'application n'avait pas de route `/`), ce qui faisait échouer le job sans qu'aucune règle soit en FAIL. J'ai ajouté `GET /` qui répond 200 (`{"service": "nexanotes", "status": "ok"}`), avec un test (`test_racine_repond`). PR [#16](https://github.com/roschMGit1/nexanotes/pull/16).
+- **Option `-I`** : `zap-baseline` renvoyait 2 à cause des avertissements (10049, 90004), même sans règle FAIL. Le sujet précise que `-I` empêche l'échec sur les avertissements. Le job lance donc `zap-baseline.py ... -c rules.tsv -I` : seules les règles FAIL de `rules.tsv` bloquent (exit 1).
+
+Une erreur de procédure est à signaler : la PR #15 a été fusionnée alors que `dast` était en échec, parce que la commande de fusion ne vérifiait pas le résultat des checks. Le correctif est sur `main` (PR #16), et le run `main` est vert, `dast` compris.
+
 **Scan d'API (bonus)** : non fait.
 
 ### TP 6 · SBOM de NexaNotes
