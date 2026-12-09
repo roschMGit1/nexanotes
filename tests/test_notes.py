@@ -45,3 +45,12 @@ def test_search_resiste_a_l_injection_sql(client):
 def test_import_yaml_invalide_renvoie_400(client):
     r = client.post("/notes/import", data="- title: [non fermé")
     assert r.status_code == 400
+
+
+def test_en_tetes_securite_presents(client):
+    r = client.get("/health")
+    assert "default-src 'none'" in r.headers["Content-Security-Policy"]
+    assert r.headers["X-Frame-Options"] == "DENY"
+    assert r.headers["X-Content-Type-Options"] == "nosniff"
+    assert "Permissions-Policy" in r.headers
+    assert r.headers["Cache-Control"] == "no-store"
